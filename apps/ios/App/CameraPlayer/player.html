@@ -1,0 +1,36 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>*{margin:0}html,body,video{width:100%;height:100%;background:#121719}video{display:block;object-fit:contain}</style>
+</head><body><video playsinline autoplay muted></video><script src="camera.js"></script><script>
+const video = document.querySelector('video');
+const post = data => window.webkit.messageHandlers.cameraEvent.postMessage(data);
+let ended = false, lastFrames = 0, lastTime = performance.now(), decoded = false;
+const camera = new Camera(video, state => {
+  if (state === 'error') finish('视频连接中断');
+}, () => {});
+function finish(reason) {
+  if (ended) return;
+  ended = true;
+  camera.disconnect(false);
+  clearInterval(watcher);
+  post({error:reason});
+}
+const watcher = setInterval(() => {
+  const frames = video.getVideoPlaybackQuality?.().totalVideoFrames || video.currentTime;
+  if (frames > lastFrames && video.videoWidth > 0 && video.readyState >= 2) {
+    lastTime = performance.now();
+    lastFrames = frames;
+    if (!decoded || video.videoWidth !== camera.width || video.videoHeight !== camera.height) {
+      decoded = true;
+      camera.width = video.videoWidth;
+      camera.height = video.videoHeight;
+      post({width: camera.width, height: camera.height});
+    }
+  } else if (performance.now() - lastTime > (decoded ? 5000 : 16000)) {
+    finish(decoded ? '视频帧已中断' : '未收到视频帧');
+  }
+}, 350);
+window.addEventListener('pagehide', () => { clearInterval(watcher); camera.disconnect(false); });
+try { camera.connect(window.duckCameraHost, 8443); }
+catch (e) { finish('无法打开视频'); }
+</script></body></html>
