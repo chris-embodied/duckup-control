@@ -1,7 +1,24 @@
-# DuckUp 鸭控台
+# 鸭控台 · Microduck 的 iPhone 遥控器
 
-鸭控台是 Microduck 的原生 iPhone 控制端。通过蓝牙连接鸭子，控制行走、转向和表情，在观察页查看实测关节角、机身姿态、摄像头和测距数据。
+一只手扶着刚装好的鸭子，另一只手就能调试。用摇杆走路和转向，按名字选几十个动作和表情：左脚踢球、右脚踢球、前滚翻、歪头、张嘴或叫一声。动作页按鸭子上报的能力显示按钮，换固件后以实际清单为准。
 
-[安装到 iPhone 并连接鸭子](apps/ios/README.md) · [板端安装与标定迁移](https://github.com/chris-embodied/DuckUp/blob/main/docs/start.md) · [返回 Microduck 升级站](https://github.com/chris-embodied/DuckUp)
+![鸭控台开发版的四个界面，从左至右为遥控、动作、观察和设备](docs/media/console.png)
 
-当前通过 Xcode 签名安装。[来源与许可](THIRD_PARTY.md)
+*开发版界面预览。观察页用实测关节角和 IMU 姿态驱动三维显示，完整外观需配套模型素材。* [素材来源](THIRD_PARTY.md)
+
+## 拿起手机可以做什么？
+
+| 页面 | 到鸭子旁边怎么用 |
+| --- | --- |
+| **遥控** | 先 HOME 站稳，再用摇杆调前后、侧移和转向的速度。松手回到零速度，鸭子继续上力；要让关节放松，单独点「卸力」。 |
+| **动作** | 在「互动」「全身动作」「表情」里按名字选动作。按住让鸭子朝一边看，或直接点选某只脚踢球。 |
+| **观察** | 一边调动作，一边看供电电压、主板和舵机温度、三维姿态、摄像头与 8×8 测距。高清画面走同一 Wi-Fi，蓝牙提供状态和低分辨率预览。 |
+| **设备** | 查找附近的鸭子，看清当前连接和遥控权限。App 会记住配对设备，回到前台后刷新状态。 |
+
+## 第一次连自己的鸭子
+
+1. **安装 App。** 在 Mac 用 Xcode 打开 `apps/ios/Microduck.xcodeproj`，选择自己的签名 Team 和 iPhone，运行到手机。支持 iOS 17 及以上。[安装说明](apps/ios/README.md)
+2. **先看状态。** 已刷 DuckUp 的鸭子，在「设备」选 **Duck Base**，使用观察码 `000000`。使用 kissqy V260 的鸭子可以先连原有状态接口；要用遥控，请按说明安装配套的 Duck RC 桥。[连接方式与桥接说明](apps/ios/README.md#连接方式)
+3. **再试遥控。** DuckUp 机主用 App 扫描制卡助手给这台鸭子生成的机主二维码。托稳机身，先试 HOME 和卸力，再试低速移动。只看传感器的手机无需导入机主钥匙。[板端安装与标定迁移](https://github.com/chris-embodied/DuckUp/blob/main/docs/start.md)
+
+想增加一个按钮，可以从动作页和设备能力清单入手；要改变按钮背后的步态，则从相应策略入手。[iOS 源码](apps/ios/App) · [模型与训练](https://github.com/chris-embodied/duckup-models) · [Microduck 升级站](https://github.com/chris-embodied/DuckUp)
